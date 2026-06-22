@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="EchoMind icon">
+  <rect width="512" height="512" rx="112" fill="#fffaf1"/>
+  <circle cx="256" cy="246" r="150" fill="#e8b7c8"/>
+  <path d="M156 268c28 58 74 88 100 88s72-30 100-88c19-40 15-91-16-122-27-27-65-27-84 4-19-31-57-31-84-4-31 31-35 82-16 122Z" fill="#f28a5d"/>
+  <path d="M191 241c21-19 43-19 65 0 22-19 44-19 65 0" fill="none" stroke="#22252e" stroke-width="22" stroke-linecap="round"/>
+  <path d="M206 306c33 28 67 28 100 0" fill="none" stroke="#22252e" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="179" cy="160" r="24" fill="#e8bc52"/>
+  <circle cx="355" cy="350" r="28" fill="#8db9b0"/>
+</svg>
