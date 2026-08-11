@@ -7,11 +7,10 @@ type MapMissionBubbleProps = {
   mode: 'featured' | 'building'
   visible: boolean
   joined: boolean
-  onJoin: () => void
-  onDismiss?: () => void
+  onJoin: (mission: Mission) => void
 }
 
-export function MapMissionBubble({ mission, marker, mode, visible, joined, onDismiss, onJoin }: MapMissionBubbleProps) {
+export function MapMissionBubble({ mission, marker, mode, visible, joined, onJoin }: MapMissionBubbleProps) {
   const x = mode === 'featured' ? 0.5 : (marker?.x ?? 0.5)
   const y = mode === 'featured' ? 0.5 : (marker?.y ?? 0.5)
   const opensBelow = mode === 'building' && y < 0.46
@@ -29,13 +28,15 @@ export function MapMissionBubble({ mission, marker, mode, visible, joined, onDis
     <article
       aria-label={`${mission.title} mission`}
       className={[
-        'absolute z-40 w-[min(252px,calc(100%-24px))] rounded-[20px] border border-white/85 bg-[#fffaf1]/98 p-3.5 text-left shadow-[0_20px_46px_rgba(34,37,46,.24)] transition-opacity duration-200 ease-out',
+        'absolute z-[80] w-[min(252px,calc(100%-24px))] rounded-[20px] border border-white/85 bg-[#fffaf1]/98 p-3.5 text-left shadow-[0_20px_46px_rgba(34,37,46,.24)] transition-opacity duration-200 ease-out',
         visible ? 'pointer-events-auto cursor-pointer opacity-100' : 'pointer-events-none opacity-0',
         mode === 'featured'
           ? '-translate-x-1/2 -translate-y-1/2'
           : `-translate-x-1/2 ${opensBelow ? '' : '-translate-y-full'}`,
       ].join(' ')}
-      onClick={onDismiss}
+      onClick={(event) => {
+        event.stopPropagation()
+      }}
       style={style}
     >
       <p className="text-[9px] font-black uppercase tracking-[0.14em] text-[#706c66]">
@@ -50,14 +51,14 @@ export function MapMissionBubble({ mission, marker, mode, visible, joined, onDis
       </div>
       <button
         className="pointer-events-auto mt-3 min-h-9 w-full rounded-full bg-[linear-gradient(135deg,#f7a25e,#ef754f)] px-3 text-[11px] font-black text-[#22252e] shadow-[0_10px_22px_rgba(239,117,79,.22)] transition hover:brightness-105 disabled:cursor-default disabled:bg-[#d9cfe8] disabled:text-[#706c66] disabled:shadow-none"
-        disabled={joined || !visible}
+        disabled={!visible}
         onClick={(event) => {
           event.stopPropagation()
-          onJoin()
+          onJoin(mission)
         }}
         type="button"
       >
-        {joined ? 'Joined' : 'Join Task'}
+        {joined ? 'Joined' : 'Join'}
       </button>
     </article>
   )

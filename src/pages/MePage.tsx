@@ -1,101 +1,53 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { CapsuleDetailModal } from '../components/CapsuleDetailModal'
-import { CapsuleItem } from '../components/CapsuleItem'
-import { PageCard } from '../components/PageCard'
-import { ToyPet } from '../components/ToyPet'
-import { getCurrentUser, logout } from '../lib/auth'
-import { listCapsules, type SavedCapsule } from '../lib/capsulesApi'
+import { useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { TopTabs, type TopTabItem } from '../components/TopTabs'
+import { JournalPanel } from '../components/me/JournalPanel'
+import { ProfilePanel } from '../components/me/ProfilePanel'
+
+const meTabs: TopTabItem[] = [
+  { key: 'journal', label: 'Journal' },
+  { key: 'profile', label: 'Profile' },
+]
+
+type MeTabKey = 'journal' | 'profile'
+
+function getMeTab(tabParam: string | null): MeTabKey {
+  return tabParam === 'profile' ? 'profile' : 'journal'
+}
 
 export function MePage() {
-  const user = getCurrentUser()
-  const [savedCapsules, setSavedCapsules] = useState<SavedCapsule[]>([])
-  const [selectedCapsule, setSelectedCapsule] = useState<SavedCapsule | null>(null)
-  const latestCapsule = savedCapsules[0]
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = getMeTab(searchParams.get('tab'))
 
   useEffect(() => {
-    listCapsules()
-      .then(setSavedCapsules)
-      .catch(() => setSavedCapsules([]))
-  }, [])
+    const tabParam = searchParams.get('tab')
+    if (!tabParam || tabParam === activeTab) return
+
+    const nextParams = new URLSearchParams(searchParams)
+    nextParams.set('tab', activeTab)
+    setSearchParams(nextParams, { replace: true })
+  }, [activeTab, searchParams, setSearchParams])
+
+  function handleTabChange(tabKey: string) {
+    const nextTab = getMeTab(tabKey)
+    const nextParams = new URLSearchParams(searchParams)
+    nextParams.set('tab', nextTab)
+    setSearchParams(nextParams)
+  }
 
   return (
-    <div className="space-y-5">
-      <PageCard className="bg-[#e8bc52]/72">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-black uppercase tracking-[0.18em] text-[#22252e]/60">
-              my collection
-            </p>
-            <h2 className="brand-display mt-2 text-5xl font-black leading-none text-[#22252e]">
-              {user ? `@${user.username}` : 'Guest shelf'}
-            </h2>
-            <p className="mt-3 text-sm font-bold text-[#22252e]/66">
-              {user ? 'Your mood capsules are saved.' : 'Log in to save mood capsules for real.'}
-            </p>
-          </div>
-          <ToyPet size="sm" mood="curious" />
-        </div>
-        <div className="mt-5 flex gap-3">
-          {user ? (
-            <button className="soft-button px-5" onClick={logout} type="button">
-              Log out
-            </button>
-          ) : (
-            <>
-              <Link className="soft-button px-5" to="/login">
-                Log in
-              </Link>
-              <Link className="soft-button bg-[#f28a5d] px-5" to="/register">
-                Register
-              </Link>
-            </>
-          )}
-        </div>
-      </PageCard>
-
-      {latestCapsule ? (
-        <PageCard className="bg-[#d9cfe8]/78">
-          <p className="text-xs font-black uppercase tracking-[0.16em] text-[#22252e]/60">
-            latest mood snapshot
-          </p>
-          <div className="mt-3 flex items-start justify-between gap-4">
-            <div>
-              <h3 className="brand-display text-4xl font-black leading-none text-[#22252e]">
-                {latestCapsule.emotion}
-              </h3>
-              <p className="mt-2 text-sm font-black text-[#706c66]">{latestCapsule.locationName}</p>
-            </div>
-            <button
-              className="rounded-full bg-[#fffaf1] px-4 py-2 text-xs font-black text-[#22252e] shadow-sm"
-              onClick={() => setSelectedCapsule(latestCapsule)}
-              type="button"
-            >
-              Open
-            </button>
-          </div>
-          <p className="mt-4 text-sm font-semibold leading-6 text-[#3f4249]">
-            {latestCapsule.note}
-          </p>
-        </PageCard>
-      ) : null}
-
-      <div className="space-y-3">
-        {savedCapsules.length === 0 ? (
-          <PageCard className="bg-[#fffaf1]/82">
-            <h3 className="brand-display text-3xl font-black text-[#22252e]">Your shelf is empty.</h3>
-            <p className="mt-3 text-sm font-semibold leading-6 text-[#706c66]">
-              Create a capsule from Record, choose a mood, and pin it to the map.
-            </p>
-          </PageCard>
-        ) : null}
-
-        {savedCapsules.map((capsule) => (
-          <CapsuleItem capsule={capsule} key={capsule.id} onClick={setSelectedCapsule} />
-        ))}
+    <div className="mx-auto flex w-full max-w-[820px] flex-col gap-2">
+      <div className="sticky top-0 z-40 -mx-5 -mt-[calc(18px+env(safe-area-inset-top))] flex justify-center border-b border-[#22252e]/[0.04] bg-[#f1eee7]/96 px-5 pb-2 pt-[calc(env(safe-area-inset-top)+8px)] backdrop-blur-xl md:-mx-8 md:px-8">
+        <TopTabs
+          activeTab={activeTab}
+          ariaLabel="Me sections"
+          onTabChange={handleTabChange}
+          tabs={meTabs}
+          variant="text"
+        />
       </div>
 
-      <CapsuleDetailModal capsule={selectedCapsule} onClose={() => setSelectedCapsule(null)} />
+      {activeTab === 'profile' ? <ProfilePanel /> : <JournalPanel />}
     </div>
   )
 }

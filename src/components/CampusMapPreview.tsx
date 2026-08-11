@@ -4,7 +4,7 @@ import { MapMissionBubble } from './MapMissionBubble'
 import { embeddedMapMarkers } from '../data/embeddedMapMarkers'
 import type { Mission } from '../data/dynamicMissions'
 import type { SavedCapsule } from '../lib/capsulesApi'
-import { getTemplate, locations } from '../lib/mockData'
+import { getTemplate, locations } from '../lib/appData'
 
 type CampusMapPreviewProps = {
   capsules?: SavedCapsule[]
@@ -19,7 +19,8 @@ type CampusMapPreviewProps = {
   missionMode?: 'featured' | 'building'
   missionVisible?: boolean
   missionJoined?: boolean
-  onMissionJoin?: () => void
+  onMissionJoin?: (mission: Mission) => void
+  onMapBackgroundClick?: () => void
 }
 
 function summarize(text: string) {
@@ -51,6 +52,7 @@ export function CampusMapPreview({
   missionVisible = true,
   missionJoined = false,
   onMissionJoin,
+  onMapBackgroundClick,
 }: CampusMapPreviewProps) {
   const markerEntries = useMemo(() => {
     const locationCounts = new Map<string, number>()
@@ -76,12 +78,18 @@ export function CampusMapPreview({
     onMarkerClick?.(capsule)
   }
 
-  function selectMissionBuilding(buildingId: string) {
+  function selectMissionBuilding(event: MouseEvent<HTMLButtonElement>, buildingId: string) {
+    event.stopPropagation()
     onMissionBuildingSelect?.(buildingId)
   }
 
+  const hasOpenMissionBubble = Boolean(missionNodesEnabled && mission && missionVisible && selectedMissionBuildingId)
+
   return (
-    <div className="relative aspect-[1363/1151] overflow-hidden rounded-[32px] border border-white/72 bg-[#f6f1e8] shadow-[inset_0_1px_0_rgba(255,255,255,.55)]">
+    <div
+      className="relative aspect-[1363/1151] overflow-hidden rounded-[32px] border border-white/72 bg-[#f6f1e8] shadow-[inset_0_1px_0_rgba(255,255,255,.55)]"
+      onClick={() => onMapBackgroundClick?.()}
+    >
       <div className="absolute inset-0 overflow-hidden rounded-[32px]">
         <img alt="EchoMind campus map" className="h-full w-full object-cover" src="/maps/campus-map.png" />
       </div>
@@ -89,23 +97,27 @@ export function CampusMapPreview({
       {missionNodesEnabled
         ? embeddedMapMarkers.map((marker) => {
             const isSelected = selectedMissionBuildingId === marker.buildingId
+            const shouldShowIdleGlow = !hasOpenMissionBubble
+            const shouldShowSelectedGlow = hasOpenMissionBubble && isSelected
             return (
               <button
                 aria-label={`Show mission at Building ${marker.id}`}
-                className="absolute z-20 h-11 w-11 -translate-x-1/2 -translate-y-1/2 bg-transparent p-0"
+                className="absolute z-50 h-11 w-11 -translate-x-1/2 -translate-y-1/2 bg-transparent p-0"
                 key={marker.id}
-                onClick={() => selectMissionBuilding(marker.buildingId)}
+                onClick={(event) => selectMissionBuilding(event, marker.buildingId)}
                 style={{ left: `${marker.x * 100}%`, top: `${marker.y * 100}%` }}
                 type="button"
               >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-1 rounded-full border border-[#8a70b5]/70 shadow-[0_0_0_4px_rgba(138,112,181,.18)] animate-pulse"
-                />
-                {isSelected ? (
+                {shouldShowIdleGlow ? (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#fffaf1]/90 shadow-[0_0_0_5px_rgba(138,112,181,.5),0_10px_24px_rgba(34,37,46,.22)]"
+                    className="pointer-events-none absolute inset-1 rounded-full border border-[#8a70b5]/35 shadow-[0_0_0_4px_rgba(138,112,181,.10)] animate-pulse"
+                  />
+                ) : null}
+                {shouldShowSelectedGlow ? (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-1 rounded-full border border-[#8a70b5]/55 shadow-[0_0_0_4px_rgba(138,112,181,.16),0_8px_18px_rgba(34,37,46,.12)]"
                   />
                 ) : null}
               </button>
@@ -119,7 +131,7 @@ export function CampusMapPreview({
           marker={embeddedMapMarkers.find((marker) => marker.buildingId === mission.buildingId)}
           mission={mission}
           mode={missionMode}
-          onJoin={() => onMissionJoin?.()}
+          onJoin={(selectedMission) => onMissionJoin?.(selectedMission)}
           visible={missionVisible}
         />
       ) : null}

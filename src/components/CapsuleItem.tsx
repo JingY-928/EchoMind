@@ -1,5 +1,5 @@
 import type { SavedCapsule } from '../lib/capsulesApi'
-import { getTemplate } from '../lib/mockData'
+import { getTemplate } from '../lib/appData'
 
 type CapsuleItemProps = {
   capsule: SavedCapsule

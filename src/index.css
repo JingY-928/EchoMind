@@ -72,7 +72,7 @@ a {
 .pageContent {
   position: relative;
   z-index: 1;
-  padding-bottom: max(120px, calc(env(safe-area-inset-bottom) + 120px));
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
 }
 
 .brand-display {
@@ -153,8 +153,8 @@ a {
 
 .record-entry-button-active {
   box-shadow:
-    0 12px 26px rgba(242, 138, 93, 0.3),
-    0 0 0 4px rgba(217, 207, 232, 0.3);
+    0 6px 14px rgba(242, 138, 93, 0.2),
+    0 0 0 3px rgba(217, 207, 232, 0.18);
 }
 
 .record-entry-button-pop {
@@ -171,7 +171,7 @@ a {
 
 .record-entry-ripple {
   position: absolute;
-  inset: -4px;
+  inset: -3px;
   z-index: -1;
   border-radius: 999px;
   background: rgba(242, 138, 93, 0.16);

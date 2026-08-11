@@ -11,3 +11,11 @@ export async function getFeaturedMission(): Promise<Mission> {
 export async function getMissionsForBuilding(buildingId: string): Promise<Mission[]> {
   return buildingMissions[buildingId] ?? []
 }
+
+export function listAllMissions(): Mission[] {
+  return Object.values(buildingMissions).flat()
+}
+
+export function getMissionById(missionId: string): Mission | null {
+  return listAllMissions().find((mission) => mission.id === missionId) ?? null
+}

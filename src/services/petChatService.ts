@@ -1,4 +1,3 @@
-import { createMockOpeningMessage, sendMockPetMessage } from './petChatMockService'
 import type { RecentCapsuleContext } from '../store/capsuleStore'
 import type { PetMessage } from '../types/echo'
 import { apiFetchJson } from '../lib/api'
@@ -21,10 +20,19 @@ type SendPetMessageParams = {
   userInput: string
 }
 
-const provider = import.meta.env.VITE_PET_CHAT_PROVIDER ?? 'api'
+const openingMessages = {
+  Anxious: 'I can feel the little worry you set down. We can stay with it slowly.',
+  Sad: 'I saw the sadness in your capsule. I am here, close by, without rushing you.',
+  Stressed: 'I can see you just set down something heavy. We can take this slowly.',
+  Homesick: 'I saw you left a homesick capsule. Do you want to tell me what you miss most today?',
+  Calm: 'This calm feels precious. I would like to stay in it with you for a little while.',
+  Happy: 'I can feel a little light in your capsule. Want to tell me what made today feel good?',
+  Regretful: 'I noticed something tender in your capsule. We can hold the unfinished part gently.',
+  'Hard to name': 'I saw that this feeling was hard to name. You do not have to explain it perfectly.',
+} as const
 
 export function createPetOpeningMessage(capsule: RecentCapsuleContext) {
-  return createMockOpeningMessage(capsule)
+  return openingMessages[capsule.emotionTag]
 }
 
 function createDefaultCapsuleContext(userInput: string): RecentCapsuleContext {
@@ -38,10 +46,6 @@ function createDefaultCapsuleContext(userInput: string): RecentCapsuleContext {
 }
 
 export async function sendPetMessage({ capsule, messages, userInput }: SendPetMessageParams) {
-  if (provider === 'mock') {
-    return sendMockPetMessage(capsule, messages, userInput)
-  }
-
   const chatCapsule = capsule ?? createDefaultCapsuleContext(userInput)
 
   const data = await apiFetchJson<{ reply: string }>('/api/public/pet-chat', {

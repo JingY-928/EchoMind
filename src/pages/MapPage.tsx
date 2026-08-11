@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { CampusMapPreview } from '../components/CampusMapPreview'
 import { CapsuleDetailModal } from '../components/CapsuleDetailModal'
 import { PageCard } from '../components/PageCard'
+import type { Mission } from '../data/dynamicMissions'
 import { useMissions } from '../hooks/useMissions'
 import { listPublicCapsules, type SavedCapsule } from '../lib/capsulesApi'
 
 export function MapPage() {
+  const navigate = useNavigate()
   const [capsules, setCapsules] = useState<SavedCapsule[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [selectedCapsule, setSelectedCapsule] = useState<SavedCapsule | null>(null)
-  const { handleMissionMarkerClick, isBubbleVisible, joinedMissionIds, joinMission, missionMode, selectedMission } = useMissions()
+  const { closeMissionBubble, handleMissionMarkerClick, isBubbleVisible, joinedMissionIds, joinMission, missionMode, selectedMission } = useMissions()
 
   useEffect(() => {
     listPublicCapsules()
@@ -18,6 +20,15 @@ export function MapPage() {
       .catch(() => setCapsules([]))
       .finally(() => setIsLoading(false))
   }, [])
+
+  function handleOpenMission(mission: Mission) {
+    if (joinedMissionIds.has(mission.id)) {
+      navigate(`/missions/${mission.id}`)
+      return
+    }
+
+    void joinMission(mission.id).then(() => navigate(`/missions/${mission.id}`))
+  }
 
   return (
     <div className="space-y-5">
@@ -40,11 +51,10 @@ export function MapPage() {
         missionMode={missionMode}
         missionVisible={isBubbleVisible}
         missionNodesEnabled
+        onMapBackgroundClick={closeMissionBubble}
         onMarkerClick={setSelectedCapsule}
         onMissionBuildingSelect={(buildingId) => void handleMissionMarkerClick(buildingId)}
-        onMissionJoin={() => {
-          if (selectedMission) void joinMission(selectedMission.id)
-        }}
+        onMissionJoin={handleOpenMission}
         selectedMissionBuildingId={isBubbleVisible ? selectedMission?.buildingId : undefined}
       />
 

@@ -1,5 +1,5 @@
 import type { EmotionTag } from '../types/echo'
-import { getTemplate } from '../lib/mockData'
+import { getTemplate } from '../lib/appData'
 
 type EmotionPillProps = {
   emotion: EmotionTag

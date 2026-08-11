@@ -2,8 +2,6 @@ import type {
   CampusLocation,
   EmotionTag,
   EmotionTemplate,
-  PetMessage,
-  VoiceCapsule,
 } from '../types/echo'
 
 export const emotionTags: EmotionTag[] = [
@@ -90,39 +88,6 @@ export const emotionTemplates: EmotionTemplate[] = [
     petReply: 'You do not have to explain it clearly. I can stay anyway.',
     accent: '#8DB9B0',
   },
-]
-
-export const capsules: VoiceCapsule[] = [
-  {
-    id: 'capsule-1',
-    locationId: 'library',
-    emotion: 'Stressed',
-    duration: '00:42',
-    createdAt: 'Today 20:18',
-    note: 'Studied late and wanted to put this heavy breath somewhere gentle.',
-  },
-  {
-    id: 'capsule-2',
-    locationId: 'lake',
-    emotion: 'Calm',
-    duration: '01:05',
-    createdAt: 'Yesterday 18:40',
-    note: 'The lakeside wind was slow. My thoughts finally loosened a little.',
-  },
-  {
-    id: 'capsule-3',
-    locationId: 'dorm',
-    emotion: 'Homesick',
-    duration: '00:31',
-    createdAt: 'Monday 23:09',
-    note: 'Before sleep, I suddenly missed the meals from home.',
-  },
-]
-
-export const petMessages: PetMessage[] = [
-  { id: 'pet-1', role: 'pet', text: 'I am here. Which tiny feeling should we place down first?' },
-  { id: 'pet-2', role: 'user', text: 'I feel tired, but I cannot really explain it.' },
-  { id: 'pet-3', role: 'pet', text: 'You do not have to explain it perfectly. Come closer to the quiet. I will help you sort it slowly.' },
 ]
 
 export function getTemplate(emotion: EmotionTag) {

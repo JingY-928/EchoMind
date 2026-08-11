@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { EmotionPill } from '../components/EmotionPill'
 import { PageCard } from '../components/PageCard'
-import { emotionTags } from '../lib/mockData'
+import { emotionTags } from '../lib/appData'
 import { getDraft, hasRecordingDraft, saveDraft } from '../lib/capsulesApi'
 import type { EmotionTag } from '../types/echo'
 

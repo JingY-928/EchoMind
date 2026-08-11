@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { SavedCapsule } from '../lib/capsulesApi'
 import { getCapsuleAudio } from '../lib/audioStore'
-import { getTemplate } from '../lib/mockData'
+import { getTemplate } from '../lib/appData'
 
 type CapsuleDetailModalProps = {
   capsule: SavedCapsule | null

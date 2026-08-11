@@ -66,12 +66,8 @@ export function useMissions() {
   }, [])
 
   const handleMissionMarkerClick = useCallback(async (buildingId: string) => {
-    if (selectedMissionRef.current && bubbleVisibleRef.current) {
-      closeMissionBubble()
-      return
-    }
     await selectBuildingMission(buildingId)
-  }, [closeMissionBubble, selectBuildingMission])
+  }, [selectBuildingMission])
 
   const joinMission = useCallback(async (missionId: string) => {
     if (joinedMissionIds.has(missionId)) return
@@ -90,6 +86,7 @@ export function useMissions() {
     joinedMissionIds,
     joinMission,
     loadFeaturedMission,
+    closeMissionBubble,
     handleMissionMarkerClick,
   }
 }
